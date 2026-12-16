@@ -2,7 +2,7 @@
 from pathlib import Path
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import re,threading,shutil,os
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 
 ROOT=Path(__file__).resolve().parents[1]
 def assets():
@@ -49,6 +49,23 @@ try:
         page.get_by_role('switch',name='Animações suaves',exact=False).check()
         page.get_by_role('button',name='Fechar temas',exact=True).click()
         page.evaluate('window.appearanceSvg=document.querySelector("#sal0-scene svg")')
+        # A moving mark can leave and re-enter the viewport without resetting the scene.
+        assert page.evaluate('''() => {
+          const observer=new MutationObserver(()=>{});
+          observer.observe(document.documentElement,{attributeFilter:['data-sal0-look']});
+          const slider=document.getElementById('sal0-glass');
+          slider.value='53';
+          slider.dispatchEvent(new Event('input'));
+          slider.dispatchEvent(new Event('change'));
+          const writes=observer.takeRecords().length;
+          observer.disconnect();
+          const meter=document.createElement('span');
+          meter.className='sal0-brand-mark';
+          meter.innerHTML='<i class="sal0-power-orbit"></i>';
+          document.querySelector('main').prepend(meter);
+          return [writes,JSON.parse(localStorage.getItem('sal0.appearance.v1')).glass,
+                  getComputedStyle(document.querySelector('.card')).backdropFilter];
+        }''') == [0,53,'none']
         before=page.locator('#sal0-scene').bounding_box()
         time=page.evaluate('appearanceSvg.getCurrentTime()')
         page.evaluate('scrollTo(0,1000)')
@@ -57,6 +74,9 @@ try:
         assert before['y']==after['y']==0 and before['height']==after['height'],(before,after)
         assert page.evaluate('appearanceSvg===document.querySelector("#sal0-scene svg")&&appearanceSvg.getCurrentTime()>=0')
         assert page.evaluate('appearanceSvg.getCurrentTime()')>=time
+        expect(page.locator('.sal0-power-orbit')).to_have_css('animation-play-state','paused')
+        page.evaluate('scrollTo(0,0)')
+        expect(page.locator('.sal0-power-orbit')).to_have_css('animation-play-state','running')
         page.reload();page.wait_for_selector('#sal0-scene')
         assert page.locator('html').get_attribute('data-sal0-look')=='wall'
         assert page.locator('html').get_attribute('data-sal0-mode')=='light'

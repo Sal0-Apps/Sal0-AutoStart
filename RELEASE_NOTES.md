@@ -1,3 +1,9 @@
+## 2.5.5 — Interface e movimento
+
+- Alinha os indicadores e reflete o estado do monitor no ícone. Preserva os controles entre consultas sem alterações.
+- Mantém os cartões transparentes com desfoque concentrado no cabeçalho e na navegação.
+- Ajusta as ondas para telas em pé e pausa efeitos fora da área visível.
+
 ## 2.5.4 — Encerramento imediato em repouso
 
 - Evita perder o sinal de encerramento durante a troca para a espera adaptativa.
