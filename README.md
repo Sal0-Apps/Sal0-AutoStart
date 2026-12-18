@@ -1,10 +1,27 @@
 # Sal0 AutoStart
 
-Painel local para recuperar contêineres que ficaram parados, especialmente quando o HD demora a ser reconhecido depois de reiniciar o servidor. Visual da família **Sal0 Apps**, com os mesmos tons azuis, cartões e navegação do Sal0 Voz e Sal0 Karaokê.
+<img src="assets/icon-192.png" width="112" alt="Ícone Sal0 AutoStart">
 
-## Instalação no ZimaOS ou Portainer
+**Recuperação automática e supervisionada de contêineres Docker.**
 
-Importe [`docker-compose.yml`](docker-compose.yml) como aplicativo personalizado ou Stack e abra:
+O Sal0 AutoStart é uma solução de automação para ambientes Docker que precisam recuperar serviços parados após reinicializações, indisponibilidade temporária de armazenamento ou outras falhas de partida. Um monitor em segundo plano acompanha os contêineres autorizados, verifica condições de partida e realiza novas tentativas quando os recursos necessários estiverem disponíveis.
+
+O painel web agrupa serviços por projeto Compose, apresenta estado e atividade, e permite escolher quais aplicativos devem ser recuperados automaticamente. As preferências permanecem salvas, inclusive quando a atualização recria os contêineres com novos IDs. A integração opcional com metadados do CasaOS/ZimaOS melhora a identificação visual, e o monitor funciona em ambientes Docker sem essas plataformas.
+
+## Para que serve
+
+- **Recuperar serviços após reinicializações:** tentar iniciar aplicações que permaneceram paradas quando o host ou o Docker voltou.
+- **Aguardar armazenamento:** detectar a montagem e a estabilidade dos caminhos exigidos antes de iniciar aplicações que dependem de discos.
+- **Definir políticas por aplicação:** selecionar stacks ou contêineres, aplicar preferências a novos serviços e pausar a recuperação para manutenção.
+- **Executar partidas manuais:** iniciar serviços individualmente ou em conjunto, com acompanhamento de dependências, erros e confirmações do Docker.
+- **Investigar falhas:** visualizar estados, logs e diagnósticos de caminhos de armazenamento, dependências e códigos de saída.
+
+O monitor complementa as políticas nativas de reinício do Docker. A montagem e a recuperação de discos continuam a cargo do sistema operacional. Proteja o acesso ao painel, pois ele utiliza o socket Docker para administrar partidas.
+
+
+## Instalação com Docker Compose, ZimaOS ou Portainer
+
+Use [`docker-compose.yml`](docker-compose.yml) com Docker Compose, importe como aplicativo personalizado ou crie uma Stack no Portainer. Revise volumes e portas, inicie a aplicação e abra:
 
 ```text
 http://IP_DO_SERVIDOR:8788
@@ -88,7 +105,7 @@ docker logs --tail 100 auto-iniciar-containers
 
 O painel usa o socket Docker local para consultar e iniciar os contêineres. Use sua rede local ou VPN para acessar. Mesmo com o acesso sem senha, alterações usam cookie HttpOnly/SameSite e token CSRF, renovados automaticamente quando o aplicativo reinicia. No modo opcional com senha, o hash usa PBKDF2. Não publique esse painel diretamente na internet.
 
-Se esquecer a senha, siga a recuperação em [`docs/RECUPERAR-SENHA.md`](docs/RECUPERAR-SENHA.md). O nome exibido no painel pode ser alterado com `SERVER_NAME`; no Compose de exemplo é `VictorServer`.
+Se esquecer a senha, siga a recuperação em [`docs/RECUPERAR-SENHA.md`](docs/RECUPERAR-SENHA.md). O nome exibido no painel pode ser alterado com `SERVER_NAME`; personalize esse valor conforme a instalação.
 
 ## Desenvolver e testar
 
@@ -103,3 +120,7 @@ docker compose -f docker-compose.yml -f compose.build.yml up -d --build
 O teste `tests/smoke_docker.py` é destinado a um runner Docker descartável. Ele comprova a partida automática antes da primeira chamada HTTP, recupera uma nova parada e um reinício do monitor sem `/check`, verifica uma instalação antiga com senha, testa partida manual durante pausa e aguarda dependências com healthcheck sem um segundo clique. As partidas manuais são restritas às stacks criadas pelo teste. Os testes unitários incluem disco tardio, FUSE travado, relógio corrigido no boot, namespaces diferentes e preservação das escolhas.
 
 O aplicativo tem limites de 0,5 CPU e 160 MiB de RAM no Compose; esses valores são tetos, não reservas. A descoberta é atualizada a cada dez segundos e o painel lê o inventário em memória.
+
+---
+
+Parte da organização [Sal0 Apps](https://github.com/Sal0-Apps), dedicada a ferramentas auto-hospedadas de criação multimídia, automação e administração de serviços.
